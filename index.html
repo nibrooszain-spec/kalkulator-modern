@@ -39,7 +39,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <!-- Dynamic PWA Manifest & Icon Placeholder -->
-    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="pwa-manifest" rel="manifest" href="manifest.json">
     <link id="pwa-icon" rel="icon" type="image/svg+xml" href="">
     <link id="apple-icon" rel="apple-touch-icon" href="">
 
@@ -353,6 +353,31 @@
 
             const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
             document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+            // Daftarkan Service Worker (Blob) untuk dukungan offline & deteksi PWA
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'kalkulator-modern-v1';
+                    self.addEventListener('install', (event) => {
+                        self.skipWaiting();
+                        event.waitUntil(
+                            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']))
+                        );
+                    });
+                    self.addEventListener('activate', (event) => {
+                        event.waitUntil(self.clients.claim());
+                    });
+                    self.addEventListener('fetch', (event) => {
+                        if (event.request.method !== 'GET') return;
+                        event.respondWith(
+                            caches.match(event.request).then((cached) => cached || fetch(event.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
 
             // Tangkap event install prompt di Android Chrome
             let deferredPrompt = null;
