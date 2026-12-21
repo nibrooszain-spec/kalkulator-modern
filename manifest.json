@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Kalkulator",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Kalkulator",
+  "start_url": "/",
+  "theme_color": "#0f172a"
+}
